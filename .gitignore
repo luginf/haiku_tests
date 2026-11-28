@@ -1,0 +1,9 @@
+midi_probe
+wav_probe
+midikit_probe
+fluid_probe
+fluid_probe_libmidi
+threads
+libs
+*.log
+report.txt

@@ -1,0 +1,189 @@
+=============== system
+Haiku host R1~beta6+development hrev60072+1284 Nov 24 2026 15:2 x86_64 x86_64 Haiku
+2 Intel Core™ i5-4430, revision 306c3 running at 3000MHz
+SDL_AUDIODRIVER=dummy
+Repository  Name        Version  Arch  
+---------------------------------------
+<system>    sdl2_mixer  2.8.1-1  x86_64
+Repository  Name         Version  Arch  
+----------------------------------------
+<system>    fluidsynth2  2.1.8-3  x86_64
+
+=============== libraries and formats
+libSDL2-2.0.so.0           ok
+libSDL2_ttf-2.0.so.0       ok
+libSDL2_image-2.0.so.0     ok
+    JPG      yes
+    PNG      yes
+    TIF      yes
+    WEBP     yes
+libSDL2_mixer-2.0.so.0     ok
+    FLAC     yes
+    MOD      yes
+    MP3      yes
+    OGG      yes
+    MID      yes
+    OPUS     NO
+
+=============== fluid_* functions exported
+libmidi.so: 363
+libfluidsynth.so.2: 359
+libSDL2_mixer needs: libSDL2-2.0.so.0 libmidi.so libgcc_s.so.1 libroot.so 
+
+=============== T1_wav: control: SDL2_mixer plays a WAV file
+-- threads (MIDI, audio and busy ones, 3 s sample)
+team 1529   prio  10  cpu   0.0%  MidiRosterLooper
+team 1529   prio 120  cpu   0.0%  MidiEventThread
+team 1529   prio  20  cpu   0.4%  SDLAudioP2
+(B_NORMAL=10, real time from 100)
+-- exit status: 0
+-- output
+init 0
+open 0
+loaded ok
+play 0
+playing 1
+done
+
+=============== T2_sdl_midi_open: SDL2_mixer, audio opened, no MIDI
+-- exit status: 0
+-- output
+init 0
+open 0, driver dummy
+done
+
+=============== T3_sdl_midi_load: SDL2_mixer, MIDI loaded, not played, no soundfont
+-- threads (MIDI, audio and busy ones, 3 s sample)
+(B_NORMAL=10, real time from 100)
+-- exit status: 0
+-- output
+init 0
+open 0, driver dummy
+loading
+loaded 0x9e22c46000 
+done
+
+=============== T4_sdl_midi_play: SDL2_mixer, MIDI played, no soundfont
+-- threads (MIDI, audio and busy ones, 3 s sample)
+team 1570   prio  10  cpu   6.6%  midi_probe
+team 1570   prio  10  cpu   0.0%  MidiRosterLooper
+team 1570   prio 120  cpu  18.6%  MidiEventThread
+team 1570   prio  20  cpu   0.2%  SDLAudioP2
+team 1570   prio 120  cpu   0.0%  MidiEventThread
+team 1570   prio 110  cpu  18.9%  MidiRunThread
+(B_NORMAL=10, real time from 100)
+-- exit status: 0
+-- output
+init 0
+open 0, driver dummy
+loading
+loaded 0xce6f655000 
+playing
+fluidsynth: error: Invalid filename
+error in fluid_synth_sfload
+play 0
+alive 0 playing 1
+alive 1 playing 1
+alive 2 playing 1
+alive 3 playing 1
+alive 4 playing 1
+alive 5 playing 1
+alive 6 playing 1
+alive 7 playing 1
+alive 8 playing 1
+alive 9 playing 1
+alive 10 playing 1
+alive 11 playing 1
+halted
+done
+
+=============== T5_midikit: Haiku MIDI Kit alone, no SDL
+-- threads (MIDI, audio and busy ones, 3 s sample)
+team 113    prio  15  cpu   0.0%  a:1586:x-vnd.haiku-tests-midiki
+team 1586   prio  10  cpu   0.0%  midikit_probe
+team 1586   prio  10  cpu   0.0%  MidiRosterLooper
+team 1586   prio 120  cpu  35.0%  MidiEventThread
+team 1586   prio 120  cpu   0.0%  MidiEventThread
+team 1586   prio 110  cpu  35.7%  MidiRunThread
+(B_NORMAL=10, real time from 100)
+-- exit status: 0
+-- output
+LoadFile: No error
+Start: No error
+fluidsynth: error: Invalid filename
+error in fluid_synth_sfload
+done
+
+=============== T6_fluid: libfluidsynth alone, no soundfont
+-- exit status: 0
+-- output
+new_fluid_settings
+new_fluid_synth
+synth ok
+done
+
+=============== T7_fluid_libmidi: libfluidsynth with libmidi.so linked, no soundfont
+-- threads (MIDI, audio and busy ones, 3 s sample)
+team 1612   prio  10  cpu   0.0%  fluid_probe_libmidi
+(B_NORMAL=10, real time from 100)
+/tmp/ht/sdl2_mixer_midi/run.sh: line 35:  1612 Killed (by death)          "$@" > "$name.log" 2>&1
+-- exit status: 137
+-- output
+new_fluid_settings
+new_fluid_synth
+-- CRASH (system log)
+KERN: debug_server: Thread 1612 entered the debugger: Segment violation
+KERN: stack trace, current PC 0x1c24624ef07  </boot/system/lib/libmidi.so> delete_fluid_synth + 0xa7:
+KERN:   (0x7fdbcd6939c0)  0x11ac4bd245c  </boot/system/lib/libfluidsynth.so.2.3.8> new_fluid_synth + 0xb0c
+KERN:   (0x7fdbcd693ab0)  0x759d09cb6a  </boot/system/cache/tmp/ht/sdl2_mixer_midi/fluid_probe_libmidi> main + 0x185
+KERN:   (0x7fdbcd693b10)  0x759d09c9de  </boot/system/cache/tmp/ht/sdl2_mixer_midi/fluid_probe_libmidi> _start + 0x3e
+KERN:   (0x7fdbcd693b40)  0x1ce6ee76535  </boot/system/runtime_loader> runtime_loader + 0x115
+
+=============== T8_fluid_sf: libfluidsynth alone, soundfont
+-- exit status: 0
+-- output
+new_fluid_settings
+new_fluid_synth
+synth ok
+sfload: 1 (-1 is a failure)
+done
+
+=============== T9_fluid_libmidi_sf: libfluidsynth with libmidi.so linked, soundfont
+-- threads (MIDI, audio and busy ones, 3 s sample)
+team 1643   prio  10  cpu   0.0%  fluid_probe_libmidi
+(B_NORMAL=10, real time from 100)
+/tmp/ht/sdl2_mixer_midi/run.sh: line 35:  1643 Killed (by death)          "$@" > "$name.log" 2>&1
+-- exit status: 137
+-- output
+new_fluid_settings
+new_fluid_synth
+-- CRASH (system log)
+KERN: debug_server: Thread 1643 entered the debugger: Segment violation
+KERN: stack trace, current PC 0x94d39b7f07  </boot/system/lib/libmidi.so> delete_fluid_synth + 0xa7:
+KERN:   (0x7f2b82d36930)  0xb11eab645c  </boot/system/lib/libfluidsynth.so.2.3.8> new_fluid_synth + 0xb0c
+KERN:   (0x7f2b82d36a20)  0x9914809b6a  </boot/system/cache/tmp/ht/sdl2_mixer_midi/fluid_probe_libmidi> main + 0x185
+KERN:   (0x7f2b82d36a80)  0x99148099de  </boot/system/cache/tmp/ht/sdl2_mixer_midi/fluid_probe_libmidi> _start + 0x3e
+KERN:   (0x7f2b82d36ab0)  0x181409a7535  </boot/system/runtime_loader> runtime_loader + 0x115
+
+=============== T10_sdl_midi_sf: SDL2_mixer, MIDI played, soundfont
+-- threads (MIDI, audio and busy ones, 3 s sample)
+team 1665   prio  10  cpu   0.0%  midi_probe
+team 1665   prio  10  cpu   0.0%  MidiRosterLooper
+team 1665   prio 120  cpu   0.0%  MidiEventThread
+team 1665   prio  20  cpu   0.4%  SDLAudioP2
+(B_NORMAL=10, real time from 100)
+/tmp/ht/sdl2_mixer_midi/run.sh: line 35:  1665 Alarm                      "$@" > "$name.log" 2>&1
+-- exit status: 142
+-- output
+init 0
+open 0, driver dummy
+loading
+-- CRASH (system log)
+KERN: debug_server: Thread 1665 entered the debugger: Segment violation
+KERN: stack trace, current PC 0x75697a2f07  </boot/system/lib/libmidi.so> delete_fluid_synth + 0xa7:
+KERN:   (0x7f8294111c10)  0xec745e845c  </boot/system/lib/libfluidsynth.so.2.3.8> new_fluid_synth + 0xb0c
+KERN:   (0x7f8294111d00)  0x13a14fdd9ee  </boot/system/lib/libSDL2_mixer-2.0.so.0.800.1> FLUIDSYNTH_CreateFromRW + 0xce
+KERN:   (0x7f8294111d60)  0x13a14ffa8f5  </boot/system/lib/libSDL2_mixer-2.0.so.0.800.1> Mix_LoadMUSType_RW + 0x95
+KERN:   (0x7f8294111db0)  0x1a854bda002  </boot/system/cache/tmp/ht/sdl2_mixer_midi/midi_probe> main + 0x17d
+KERN:   (0x7f8294111e00)  0x1a854bd9e7e  </boot/system/cache/tmp/ht/sdl2_mixer_midi/midi_probe> _start + 0x3e
+KERN:   (0x7f8294111e30)  0x1c5667f2535  </boot/system/runtime_loader> runtime_loader + 0x115
